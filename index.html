@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1119">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="gotcha!">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>gotcha! — Personal Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="24" cy="7" r="2" fill="currentColor" stroke="none"></circle>
+            <path d="M24 10c-5.6 0-9.5 4.3-9.5 10v7l-2.8 4h24.6l-2.8-4v-7C33.5 14.3 29.6 10 24 10Z" fill="currentColor" fill-opacity="0.16"></path>
+            <path d="M20.5 34.5c.9 1.9 2 2.8 3.5 2.8s2.6-.9 3.5-2.8"></path>
+            <circle cx="20.6" cy="23" r="1.5" fill="currentColor" stroke="none"></circle>
+            <circle cx="27.4" cy="23" r="1.5" fill="currentColor" stroke="none"></circle>
+            <path d="M20.2 27.6c1.1 1.7 2.4 2.5 3.8 2.5s2.7-.8 3.8-2.5"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <strong>gotcha!</strong>
+          <small>Your day, on track</small>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close menu">×</button>
+      </div>
+
+      <nav class="nav-section" aria-label="Views">
+        <p class="nav-label">Views</p>
+        <button class="nav-item active" data-filter="today">
+          <span class="nav-icon" aria-hidden="true">☀</span><span>Today</span>
+          <span class="count" id="count-today">0</span>
+        </button>
+        <button class="nav-item" data-filter="upcoming">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Upcoming</span>
+          <span class="count" id="count-upcoming">0</span>
+        </button>
+        <button class="nav-item" data-filter="all">
+          <span class="nav-icon" aria-hidden="true">◫</span><span>All tasks</span>
+          <span class="count" id="count-all">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Completed</span>
+          <span class="count" id="count-completed">0</span>
+        </button>
+      </nav>
+
+      <nav class="nav-section categories-section" aria-label="Categories">
+        <div class="nav-label-row">
+          <p class="nav-label">Categories</p>
+          <button class="icon-btn tiny" id="add-category-btn" title="Add category" aria-label="Add category">+</button>
+        </div>
+        <div id="category-list"></div>
+      </nav>
+
+      <nav class="nav-section tags-section" aria-label="Tags">
+        <p class="nav-label">Tags</p>
+        <div id="tag-list" class="tag-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" id="settings-btn">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span>
+        </button>
+        <p class="storage-note">Saved locally on this device</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-lead">
+          <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+          <div class="topbar-heading">
+            <h1 id="view-title">Today</h1>
+            <p id="view-subtitle">Let's make today count.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search tasks" autocomplete="off">
+          </label>
+          <button class="icon-btn bell-btn" id="history-btn" title="Reminder history" aria-label="Reminder history">
+            <span aria-hidden="true">🔔</span><span class="badge" id="history-badge" hidden></span>
+          </button>
+          <button class="primary-btn" id="new-task-btn"><span aria-hidden="true">＋</span> New task</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="quick-add-wrap">
+          <span class="quick-add-mark" aria-hidden="true">⚡</span>
+          <input id="quick-add" type="text" autocomplete="off"
+                 placeholder='Quick add — e.g. "Pay bills tomorrow 5pm #errands !high"'>
+          <span class="quick-hint">Enter ↵</span>
+          <button class="quick-add-btn" id="quick-add-btn" aria-label="Add task">Add</button>
+        </div>
+
+        <section class="summary" id="summary" aria-label="Task summary"></section>
+        <section class="focus-panel" id="focus-panel" aria-label="Focus"></section>
+        <section class="task-sections" id="task-list" aria-live="polite"></section>
+      </div>
+    </main>
+
+    <nav class="mobile-tabs" aria-label="Quick views">
+      <button class="mobile-tab active" data-filter="today"><span aria-hidden="true">☀</span>Today</button>
+      <button class="mobile-tab" data-filter="upcoming"><span aria-hidden="true">▤</span>Upcoming</button>
+      <button class="mobile-tab" data-filter="all"><span aria-hidden="true">◫</span>All</button>
+      <button class="mobile-tab" data-filter="completed"><span aria-hidden="true">✓</span>Done</button>
+    </nav>
+  </div>
+
+  <!-- Task editor -->
+  <div class="modal-backdrop" id="task-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <div class="modal-header">
+        <h2 id="task-modal-title">New task</h2>
+        <button class="icon-btn" data-close-modal="task-modal" aria-label="Close">×</button>
+      </div>
+      <form id="task-form">
+        <div class="field">
+          <label for="task-title">Task <span class="required">*</span></label>
+          <input id="task-title" name="title" type="text" maxlength="140" placeholder="What needs doing?" required>
+        </div>
+        <div class="field">
+          <label for="task-notes">Notes</label>
+          <textarea id="task-notes" name="notes" rows="2" maxlength="1000" placeholder="Optional details..."></textarea>
+        </div>
+        <div class="field">
+          <label for="task-tags">Tags <span class="hint-inline">comma or space separated</span></label>
+          <input id="task-tags" type="text" placeholder="e.g. focus, urgent">
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label>Checklist</label>
+            <button type="button" class="link-btn" id="add-subtask-btn">+ Add step</button>
+          </div>
+          <div id="subtask-list" class="subtask-list"></div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="task-due">Due date &amp; time</label>
+            <input id="task-due" name="due" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="task-category">Category</label>
+            <select id="task-category" name="category"></select>
+          </div>
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" name="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="task-recurrence">Repeat</label>
+            <select id="task-recurrence" name="recurrence">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Every weekday</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="task-lead">Remind me</label>
+            <select id="task-lead" name="lead">
+              <option value="0">At the due time</option>
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+              <option value="15" selected>15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="danger-btn" id="delete-task-btn" hidden>Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="ghost-btn" data-close-modal="task-modal">Cancel</button>
+          <button type="submit" class="primary-btn">Save task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category editor -->
+  <div class="modal-backdrop" id="category-modal" hidden>
+    <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+      <div class="modal-header">
+        <h2 id="category-modal-title">Add category</h2>
+        <button class="icon-btn" data-close-modal="category-modal" aria-label="Close">×</button>
+      </div>
+      <form id="category-form">
+        <div class="field">
+          <label for="category-name">Name</label>
+          <input id="category-name" type="text" maxlength="30" placeholder="e.g. Study" required>
+        </div>
+        <div class="field">
+          <label for="category-color">Color</label>
+          <input id="category-color" type="color" value="#b197fc">
+        </div>
+        <div class="modal-footer">
+          <span class="spacer"></span>
+          <button type="button" class="ghost-btn" data-close-modal="category-modal">Cancel</button>
+          <button type="submit" class="primary-btn">Add category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button class="icon-btn" data-close-modal="settings-modal" aria-label="Close">×</button>
+      </div>
+      <div class="settings-body">
+        <p class="settings-heading">Appearance</p>
+        <div class="field-grid">
+          <div class="field">
+            <label for="setting-theme">Theme</label>
+            <select id="setting-theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="midnight">Midnight</option>
+              <option value="forest">Forest</option>
+              <option value="solar">Solar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setting-density">Density</label>
+            <select id="setting-density">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setting-sort">Default sort</label>
+            <select id="setting-sort">
+              <option value="due">Due date</option>
+              <option value="priority">Priority</option>
+              <option value="manual">Custom order (drag to reorder)</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="settings-heading">Reminders</p>
+        <div class="field-grid">
+          <div class="field">
+            <label for="setting-lead">Default reminder</label>
+            <select id="setting-lead">
+              <option value="0">At the due time</option>
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+              <option value="15">15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setting-sound-type">Sound</label>
+            <select id="setting-sound-type">
+              <option value="chime">Soft chime</option>
+              <option value="bell">Bell</option>
+              <option value="pop">Pop</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quiet-start">Quiet hours from</label>
+            <input id="quiet-start" type="time">
+          </div>
+          <div class="field">
+            <label for="quiet-end">Quiet hours until</label>
+            <input id="quiet-end" type="time">
+          </div>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" id="setting-notify">
+          <span><strong>Browser notifications</strong><small>Show a notification when a task is due.</small></span>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="setting-sound">
+          <span><strong>Reminder sound</strong><small>Play the selected sound with the reminder.</small></span>
+        </label>
+        <label class="switch-row">
+          <input type="checkbox" id="quiet-enabled">
+          <span><strong>Quiet hours</strong><small>Hold reminders during these hours; deliver them when quiet hours end.</small></span>
+        </label>
+        <button class="ghost-btn small-btn" id="notify-permission-btn" hidden>Enable browser notifications</button>
+        <button class="ghost-btn small-btn" id="install-btn" hidden>Install app</button>
+        <p class="hint web-only">On a phone, reminders are most reliable while gotcha! is open. iPhone web apps cannot show background alerts. On iPhone: Safari → Share → Add to Home Screen.</p>
+
+        <div class="desktop-only">
+          <p class="settings-heading">Backup &amp; sync</p>
+          <label class="switch-row">
+            <input type="checkbox" id="backup-enabled">
+            <span><strong>Automatic daily backup</strong><small>Save a dated JSON backup in a folder you choose.</small></span>
+          </label>
+          <div class="folder-row">
+            <button class="ghost-btn small-btn" id="backup-folder-btn">Choose folder</button>
+            <span class="folder-label" id="backup-folder-label">No folder chosen</span>
+            <button class="ghost-btn small-btn" id="backup-now-btn">Back up now</button>
+          </div>
+          <label class="switch-row">
+            <input type="checkbox" id="sync-enabled">
+            <span><strong>Folder sync</strong><small>Keep a sync file in a cloud-drive folder to share tasks across devices.</small></span>
+          </label>
+          <div class="folder-row">
+            <button class="ghost-btn small-btn" id="sync-folder-btn">Choose folder</button>
+            <span class="folder-label" id="sync-folder-label">No folder chosen</span>
+            <button class="ghost-btn small-btn" id="sync-now-btn">Sync now</button>
+          </div>
+          <p class="hint" id="sync-status">Put the sync file in OneDrive, Dropbox, etc. to sync between computers.</p>
+        </div>
+
+        <p class="settings-heading">Your data</p>
+        <div class="data-actions">
+          <button class="ghost-btn small-btn" id="export-btn">Export JSON</button>
+          <button class="ghost-btn small-btn" id="import-btn">Import JSON</button>
+          <button class="ghost-btn small-btn" id="history-settings-btn">Reminder history</button>
+        </div>
+        <p class="hint">Tasks are stored in this browser on this device. Use Export / Import JSON to move them between devices.</p>
+      </div>
+      <div class="modal-footer">
+        <span class="spacer"></span>
+        <button type="button" class="primary-btn" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminder history -->
+  <div class="modal-backdrop" id="history-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+      <div class="modal-header">
+        <h2 id="history-modal-title">Reminder history</h2>
+        <button class="icon-btn" data-close-modal="history-modal" aria-label="Close">×</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div class="modal-footer">
+        <button type="button" class="danger-btn" id="clear-history-btn">Clear history</button>
+        <span class="spacer"></span>
+        <button type="button" class="primary-btn" data-close-modal="history-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="assertive"></div>
+  <input type="file" id="import-input" accept="application/json,.json" hidden>
+
+  <script src="logic-utils.js"></script>
+  <script src="date-utils.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
