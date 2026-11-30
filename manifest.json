@@ -16,12 +16,14 @@
     {
       "name": "New task",
       "short_name": "New task",
-      "url": "./index.html?action=new"
+      "url": "./index.html?action=new",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Today",
       "short_name": "Today",
-      "url": "./index.html?filter=today"
+      "url": "./index.html?filter=today",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "icons": [
