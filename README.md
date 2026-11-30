@@ -54,6 +54,16 @@ The desktop app has a custom menu: **gotcha!** (Settings, Quit), **Task** (New t
 - **Automatic daily backup** into a folder you choose.
 - **Folder sync**: put `gotcha-sync.json` in a OneDrive/Dropbox folder and point other devices at it. Changes use last-write-wins. Folder features require the desktop app.
 
+### Android APK
+A signed APK is available on the [v1.0.0 release page](https://github.com/swarnim-hupagi/gotcha-app/releases/tag/v1.0.0): **[gotcha-v1.0.0.apk](https://github.com/swarnim-hupagi/gotcha-app/releases/download/v1.0.0/gotcha-v1.0.0.apk)**.
+
+- Requires Android 8.0 or newer (API 24).
+- Download the APK, open it, and allow installation from your browser/file manager when prompted.
+- The app is a Trusted Web Activity wrapper around the hosted PWA. Digital Asset Links are configured so it launches full-screen without a browser address bar.
+- It needs an internet connection for the live app; the web app shell is cached for offline use after the first load.
+- Reminders fire while the app is open. True background push notifications are not included.
+- Keep the release keystore if you plan to publish future updates with the same package identity.
+
 ### Mobile / PWA
 The web app is hosted at **https://swarnim-hupagi.github.io/gotcha-app/** — open it on a phone and install it:
 
